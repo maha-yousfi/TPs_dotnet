@@ -1,0 +1,117 @@
+@model MovieDetailsViewModel
+@{
+    ViewData["Title"] = "Détails du film";
+}
+
+<div class="movie-details">
+    <h2>Détails du Film</h2>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success">@success</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    <div class="movie-card">
+        <img src="~/images/movies/default.svg" alt="" />
+        <dl>
+            <dt>ID :</dt>
+            <dd>@Model.Movie.Id</dd>
+            <dt>Nom :</dt>
+            <dd>@Model.Movie.Name</dd>
+            <dt>Genre :</dt>
+            <dd>@Model.Movie.Genre?.Name</dd>
+            <dt>Disponible :</dt>
+            <dd>@(Model.Movie.IsAvailable ? "Oui" : "Non")</dd>
+            <dt>Note moyenne :</dt>
+            <dd>@(Model.AverageRating is double average ? $"{average:0.0} / 5" : "-")</dd>
+        </dl>
+    </div>
+
+    @if (Model.Movie.IsAvailable)
+    {
+        <form asp-action="Rent" asp-route-id="@Model.Movie.Id" class="d-flex gap-2 align-items-center mb-3">
+            <label for="customerId">Client</label>
+            <select id="customerId" name="customerId" class="form-select form-select-sm w-auto" asp-items="ViewBag.Customers"></select>
+            <button type="submit" class="btn btn-primary btn-sm">Louer</button>
+        </form>
+    }
+
+    <a asp-action="Edit" asp-route-id="@Model.Movie.Id" class="btn btn-outline-secondary btn-sm">Modifier</a>
+    <a asp-action="Index" class="btn btn-link btn-sm">Retour à la liste</a>
+
+    <h3 class="h5 mt-4">Avis des clients</h3>
+    @if (!Model.ReviewsAvailable)
+    {
+        <div class="alert alert-warning">MongoDB ne répond pas : les avis sont indisponibles pour le moment.</div>
+    }
+    else if (Model.Reviews.Count == 0)
+    {
+        <p>Aucun avis pour ce film.</p>
+    }
+
+    @foreach (var review in Model.Reviews)
+    {
+        <div class="border rounded p-3 mb-3">
+            <strong>@review.Rating / 5</strong>
+            <span class="text-muted ms-2">@review.CreatedAt.ToString("dd/MM/yyyy")</span>
+            @if (review.Language is not null)
+            {
+                <span class="text-muted ms-2">(@review.Language)</span>
+            }
+            @if (review.Comment is not null && review.IsSpoiler)
+            {
+                <details class="mt-2">
+                    <summary>Spoiler : cliquer pour afficher</summary>
+                    <p class="mb-1">@review.Comment</p>
+                </details>
+            }
+            else if (review.Comment is not null)
+            {
+                <p class="mb-1 mt-2">@review.Comment</p>
+            }
+            @foreach (var tag in review.Tags ?? [])
+            {
+                <span class="badge text-bg-secondary">@tag</span>
+            }
+            @foreach (var field in review.Extra?.Elements ?? [])
+            {
+                <div class="small text-muted">@field.Name : @field.Value</div>
+            }
+        </div>
+    }
+
+    <h3 class="h5 mt-4">Donner un avis</h3>
+    <form asp-action="AddReview" asp-route-id="@Model.Movie.Id" class="form-narrow">
+        <div class="mb-3">
+            <label asp-for="ReviewForm.Rating" class="form-label"></label>
+            <input asp-for="ReviewForm.Rating" class="form-control" min="1" max="5" />
+            <span asp-validation-for="ReviewForm.Rating" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ReviewForm.Comment" class="form-label"></label>
+            <textarea asp-for="ReviewForm.Comment" class="form-control"></textarea>
+            <span asp-validation-for="ReviewForm.Comment" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ReviewForm.Tags" class="form-label"></label>
+            <input asp-for="ReviewForm.Tags" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="ReviewForm.Language" class="form-label"></label>
+            <input asp-for="ReviewForm.Language" class="form-control" placeholder="facultatif" />
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="ReviewForm.IsSpoiler" class="form-check-input" />
+            <label asp-for="ReviewForm.IsSpoiler" class="form-check-label"></label>
+        </div>
+        <button type="submit" class="btn btn-primary">Publier</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
