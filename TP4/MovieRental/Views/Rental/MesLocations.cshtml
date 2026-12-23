@@ -1,0 +1,47 @@
+@model List<RentalHistoryVm>
+@{
+    ViewData["Title"] = "Mes locations";
+}
+
+<div class="movie-list">
+    <h2>Mes locations</h2>
+    <partial name="_Messages" />
+
+    @if (Model.Count == 0)
+    {
+        <p>Aucune location.</p>
+    }
+    else
+    {
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Film</th>
+                    <th>Loué le</th>
+                    <th>Rendu le</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@item.Id">@item.MovieTitle</a></td>
+                        <td>@item.RentedAt.ToString("dd/MM/yyyy HH:mm") UTC</td>
+                        <td>
+                            @if (item.ReturnedAt is DateTime returned)
+                            {
+                                @:@returned.ToString("dd/MM/yyyy HH:mm") UTC
+                            }
+                            else
+                            {
+                                <form asp-action="Rendre" asp-route-id="@item.Id">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Rendre</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
