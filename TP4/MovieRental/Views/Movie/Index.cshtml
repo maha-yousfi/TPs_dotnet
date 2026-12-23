@@ -5,7 +5,10 @@
 
 <div class="movie-list">
     <h2>Liste des Films</h2>
-    <p><a asp-action="Create" class="btn btn-primary btn-sm">Ajouter un film</a></p>
+    @if (User.IsInRole(Roles.Admin))
+    {
+        <p><a asp-action="Create" class="btn btn-primary btn-sm">Ajouter un film</a></p>
+    }
 
     <form asp-action="Index" method="get" class="d-flex flex-wrap gap-2 align-items-center mb-3">
         <input name="keyword" value="@Model.Keyword" class="form-control form-control-sm w-auto" placeholder="Titre" aria-label="Titre" />
@@ -42,8 +45,11 @@
                         <td>@item.GenreName</td>
                         <td>@(item.IsAvailable ? "Oui" : "Non")</td>
                         <td class="text-end text-nowrap">
-                            <a asp-action="Edit" asp-route-id="@item.Id">Modifier</a>
-                            <a asp-action="Delete" asp-route-id="@item.Id" class="text-danger ms-3">Supprimer</a>
+                            @if (User.IsInRole(Roles.Admin))
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.Id">Modifier</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="text-danger ms-3">Supprimer</a>
+                            }
                         </td>
                     </tr>
                 }

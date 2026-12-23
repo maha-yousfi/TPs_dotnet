@@ -1,11 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using MovieRental.Models;
 using MovieRental.Services;
 using MovieRental.ViewModels;
 
 namespace MovieRental.Controllers;
 
 // Affiche le résultat des 12 requêtes de la partie I sur une seule page.
+[Authorize(Roles = Roles.Admin)]
 public class LinqController : Controller
 {
     private readonly IMovieService _movies;

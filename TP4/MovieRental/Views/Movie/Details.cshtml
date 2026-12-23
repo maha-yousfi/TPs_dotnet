@@ -1,6 +1,7 @@
 @model MovieDetailsViewModel
 @{
     ViewData["Title"] = "Détails du film";
+    var signedIn = User.Identity?.IsAuthenticated == true;
 }
 
 <div class="movie-details">
@@ -24,16 +25,21 @@
         </dl>
     </div>
 
-    @if (Model.Movie.IsAvailable)
+    @if (Model.Movie.IsAvailable && signedIn)
     {
-        <form asp-controller="Rental" asp-action="Rent" asp-route-movieId="@Model.Movie.Id" class="d-flex gap-2 align-items-center mb-3">
-            <label for="customerId">Client</label>
-            <select id="customerId" name="customerId" class="form-select form-select-sm w-auto" asp-items="ViewBag.Customers"></select>
+        <form asp-controller="Rental" asp-action="Louer" asp-route-movieId="@Model.Movie.Id" class="d-inline">
             <button type="submit" class="btn btn-primary btn-sm">Louer</button>
         </form>
     }
-
-    <a asp-action="Edit" asp-route-id="@Model.Movie.Id" class="btn btn-outline-secondary btn-sm">Modifier</a>
+    else if (Model.Movie.IsAvailable)
+    {
+        <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("Details", new { id = Model.Movie.Id })"
+           class="btn btn-primary btn-sm">Se connecter pour louer</a>
+    }
+    @if (User.IsInRole(Roles.Admin))
+    {
+        <a asp-action="Edit" asp-route-id="@Model.Movie.Id" class="btn btn-outline-secondary btn-sm">Modifier</a>
+    }
     <a asp-action="Index" class="btn btn-link btn-sm">Retour à la liste</a>
 
     <h3 class="h5 mt-4">Avis des clients</h3>
@@ -77,32 +83,35 @@
         </div>
     }
 
-    <h3 class="h5 mt-4">Donner un avis</h3>
-    <form asp-controller="Review" asp-action="Create" asp-route-id="@Model.Movie.Id" class="form-narrow">
-        <div class="mb-3">
-            <label asp-for="ReviewForm.Rating" class="form-label"></label>
-            <input asp-for="ReviewForm.Rating" class="form-control" min="1" max="5" />
-            <span asp-validation-for="ReviewForm.Rating" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="ReviewForm.Comment" class="form-label"></label>
-            <textarea asp-for="ReviewForm.Comment" class="form-control"></textarea>
-            <span asp-validation-for="ReviewForm.Comment" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="ReviewForm.Tags" class="form-label"></label>
-            <input asp-for="ReviewForm.Tags" class="form-control" />
-        </div>
-        <div class="mb-3">
-            <label asp-for="ReviewForm.Language" class="form-label"></label>
-            <input asp-for="ReviewForm.Language" class="form-control" placeholder="facultatif" />
-        </div>
-        <div class="form-check mb-3">
-            <input asp-for="ReviewForm.IsSpoiler" class="form-check-input" />
-            <label asp-for="ReviewForm.IsSpoiler" class="form-check-label"></label>
-        </div>
-        <button type="submit" class="btn btn-primary">Publier</button>
-    </form>
+    @if (signedIn)
+    {
+        <h3 class="h5 mt-4">Donner un avis</h3>
+        <form asp-controller="Review" asp-action="Create" asp-route-id="@Model.Movie.Id" class="form-narrow">
+            <div class="mb-3">
+                <label asp-for="ReviewForm.Rating" class="form-label"></label>
+                <input asp-for="ReviewForm.Rating" class="form-control" min="1" max="5" />
+                <span asp-validation-for="ReviewForm.Rating" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ReviewForm.Comment" class="form-label"></label>
+                <textarea asp-for="ReviewForm.Comment" class="form-control"></textarea>
+                <span asp-validation-for="ReviewForm.Comment" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ReviewForm.Tags" class="form-label"></label>
+                <input asp-for="ReviewForm.Tags" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="ReviewForm.Language" class="form-label"></label>
+                <input asp-for="ReviewForm.Language" class="form-control" placeholder="facultatif" />
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="ReviewForm.IsSpoiler" class="form-check-input" />
+                <label asp-for="ReviewForm.IsSpoiler" class="form-check-label"></label>
+            </div>
+            <button type="submit" class="btn btn-primary">Publier</button>
+        </form>
+    }
 </div>
 
 @section Scripts {

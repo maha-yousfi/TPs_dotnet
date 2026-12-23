@@ -3,6 +3,7 @@ using MovieRental.Models;
 using MovieRental.Repositories;
 using MovieRental.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using MongoDB.Driver;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,6 +25,25 @@ builder.Services.AddDbContext<CatalogDbContext>(options =>
 builder.Services.AddDbContext<RentalDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("RentalConnection")));
+
+builder.Services.AddDbContext<AppIdentityDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("IdentityConnection")));
+
+builder.Services.AddDefaultIdentity<ApplicationUser>(o => o.SignIn.RequireConfirmedAccount = false)
+    .AddRoles<IdentityRole>()
+    .AddErrorDescriber<FrenchIdentityErrorDescriber>()
+    .AddEntityFrameworkStores<AppIdentityDbContext>();
+builder.Services.AddRazorPages();
+
+builder.Services.Configure<IdentityOptions>(options =>
+{
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireNonAlphanumeric = false;
+    options.User.RequireUniqueEmail = true;
+});
 
 // MongoDB : MongoClient gère son propre pool de connexions, il est donc enregistré en Singleton
 builder.Services.AddSingleton<IMongoClient>(_ =>
@@ -62,9 +82,13 @@ else
     app.UseHsts();
 }
 
+await IdentitySeeder.SeedAsync(app.Services);
+
 app.UseHttpsRedirection();
 app.UseRouting();
 
+// Dans cet ordre : il faut savoir qui est l'utilisateur avant de vérifier ses droits.
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -72,6 +96,9 @@ app.MapStaticAssets();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+app.MapRazorPages()
     .WithStaticAssets();
 
 app.Run();

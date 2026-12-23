@@ -1,16 +1,11 @@
 @model List<RentalHistoryVm>
 @{
-    ViewData["Title"] = "Locations";
+    ViewData["Title"] = "Mes locations";
 }
 
 <div class="movie-list">
-    <h2>Historique des locations</h2>
+    <h2>Mes locations</h2>
     <partial name="_Messages" />
-
-    <form asp-action="Index" method="get" class="d-flex gap-2 mb-3">
-        <select name="customerId" class="form-select form-select-sm w-auto" asp-items="ViewBag.Customers" aria-label="Client"></select>
-        <button type="submit" class="btn btn-outline-secondary btn-sm">Afficher</button>
-    </form>
 
     @if (Model.Count == 0)
     {
@@ -30,7 +25,7 @@
                 @foreach (var item in Model)
                 {
                     <tr>
-                        <td>@item.MovieTitle</td>
+                        <td><a asp-action="Details" asp-route-id="@item.Id">@item.MovieTitle</a></td>
                         <td>@item.RentedAt.ToString("dd/MM/yyyy HH:mm") UTC</td>
                         <td>
                             @if (item.ReturnedAt is DateTime returned)
@@ -39,7 +34,7 @@
                             }
                             else
                             {
-                                <form asp-action="Return" asp-route-id="@item.Id" asp-route-customerId="@ViewBag.CustomerId">
+                                <form asp-action="Rendre" asp-route-id="@item.Id">
                                     <button type="submit" class="btn btn-outline-secondary btn-sm">Rendre</button>
                                 </form>
                             }

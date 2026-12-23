@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MovieRental.Services;
 using MovieRental.ViewModels;
 
 namespace MovieRental.Controllers;
 
+[Authorize]
 public class ReviewController : Controller
 {
     private readonly IReviewService _reviews;

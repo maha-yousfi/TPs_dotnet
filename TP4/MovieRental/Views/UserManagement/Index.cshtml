@@ -1,0 +1,26 @@
+@model List<UserRowVm>
+@{
+    ViewData["Title"] = "Utilisateurs";
+}
+
+<div class="movie-list">
+    <h2>Utilisateurs</h2>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>E-mail</th>
+                <th>Ville</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.Email</td>
+                    <td>@user.City</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -25,3 +25,5 @@ public record PagedResult<T>(List<T> Items, int Page, int PageSize, int TotalPag
     public bool HasPrevious => Page > 1;
     public bool HasNext => Page < TotalPages;
 }
+
+public record UserRowVm(string Email, string City);

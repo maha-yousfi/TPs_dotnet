@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MovieRental.Models;
@@ -6,22 +7,22 @@ using MovieRental.ViewModels;
 
 namespace MovieRental.Controllers;
 
+[Authorize(Roles = Roles.Admin)]
 public class MovieController : Controller
 {
     private readonly IMovieService _movies;
     private readonly IGenreService _genres;
     private readonly IReviewService _reviews;
-    private readonly ICustomerService _customers;
 
-    public MovieController(IMovieService movies, IGenreService genres, IReviewService reviews, ICustomerService customers)
+    public MovieController(IMovieService movies, IGenreService genres, IReviewService reviews)
     {
         _movies = movies;
         _genres = genres;
         _reviews = reviews;
-        _customers = customers;
     }
 
     // GET /Movie?keyword=inter&genreId=...&onlyAvailable=true
+    [AllowAnonymous]
     public async Task<IActionResult> Index(string? keyword, Guid? genreId, bool onlyAvailable = false)
     {
         await LoadGenresAsync(genreId);
@@ -35,6 +36,7 @@ public class MovieController : Controller
     }
 
     // GET /Movie/Available/{id du genre}?sort=name_desc&page=2
+    [AllowAnonymous]
     public async Task<IActionResult> Available(Guid id, string sort = "name", int page = 1, int pageSize = 5)
     {
         var genre = await _genres.GetAsync(id);
@@ -49,12 +51,12 @@ public class MovieController : Controller
     }
 
     // Le film vient de SQL Server, ses avis viennent de MongoDB.
+    [AllowAnonymous]
     public async Task<IActionResult> Details(int id)
     {
         var movie = await _movies.GetAsync(id);
         if (movie is null) return NotFound();
 
-        ViewBag.Customers = new SelectList(await _customers.GetListAsync(), "Id", "Name");
         return View(new MovieDetailsViewModel
         {
             Movie = movie,

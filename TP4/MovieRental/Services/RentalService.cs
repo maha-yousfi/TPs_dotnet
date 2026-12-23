@@ -82,6 +82,11 @@ public class RentalService : IRentalService
             .OrderByDescending(r => r.RentedAt)
             .ToListAsync());
 
+    // Contrôle de propriété : le filtre sur CustomerId empêche de lire la location d'un autre client.
+    public async Task<RentalHistoryVm?> GetRentalAsync(int rentalId, int customerId)
+        => (await WithTitlesAsync(await _rentals.FindAsync(r => r.Id == rentalId && r.CustomerId == customerId)))
+            .FirstOrDefault();
+
     // 9. Les n dernières locations d'un client
     public async Task<List<RentalHistoryVm>> GetLastRentalsAsync(int customerId, int n)
         => await WithTitlesAsync(await _rentals.Query()
