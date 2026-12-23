@@ -1,0 +1,50 @@
+@model MovieIndexViewModel
+@{
+    ViewData["Title"] = "Liste des films";
+
+    // Un clic sur la colonne déjà triée inverse l'ordre.
+    string Next(string column) => Model.SortOrder == column ? column + "_desc" : column;
+    string Arrow(string column) => Model.SortOrder == column ? "▲" : Model.SortOrder == column + "_desc" ? "▼" : "";
+}
+
+<div class="movie-list">
+    <h2>Liste des Films</h2>
+    <p><a asp-action="Create" class="btn btn-primary btn-sm">Ajouter un film</a></p>
+
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th><a asp-action="Index" asp-route-sortOrder="@Next("id")" asp-route-pageSize="@Model.PageSize">ID @Arrow("id")</a></th>
+                <th><a asp-action="Index" asp-route-sortOrder="@Next("name")" asp-route-pageSize="@Model.PageSize">Nom @Arrow("name")</a></th>
+                <th><a asp-action="Index" asp-route-sortOrder="@Next("genre")" asp-route-pageSize="@Model.PageSize">Genre @Arrow("genre")</a></th>
+                <th>Disponible</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Movies)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td><a asp-action="Details" asp-route-id="@item.Id">@item.Name</a></td>
+                    <td>@item.Genre?.Name</td>
+                    <td>@(item.IsAvailable ? "Oui" : "Non")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@item.Id">Modifier</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="text-danger ms-3">Supprimer</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <nav class="d-flex justify-content-between align-items-center" aria-label="Pagination">
+        <a asp-action="Index" asp-route-sortOrder="@Model.SortOrder" asp-route-page="@(Model.Page - 1)"
+           asp-route-pageSize="@Model.PageSize"
+           class="btn btn-outline-secondary btn-sm @(Model.HasPrevious ? "" : "disabled")">Précédent</a>
+        <span>Page @Model.Page sur @Model.TotalPages</span>
+        <a asp-action="Index" asp-route-sortOrder="@Model.SortOrder" asp-route-page="@(Model.Page + 1)"
+           asp-route-pageSize="@Model.PageSize"
+           class="btn btn-outline-secondary btn-sm @(Model.HasNext ? "" : "disabled")">Suivant</a>
+    </nav>
+</div>

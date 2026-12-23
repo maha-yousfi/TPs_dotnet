@@ -1,0 +1,21 @@
+@model Rental
+@{
+    ViewData["Title"] = "Louer un film";
+}
+
+<h2 class="h4 mb-4">Louer un film</h2>
+
+<form asp-action="Create" class="form-narrow">
+    <div class="mb-3">
+        <label asp-for="MovieId" class="form-label">Film</label>
+        <select asp-for="MovieId" class="form-select" asp-items="ViewBag.Movies"></select>
+        <span asp-validation-for="MovieId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CustomerId" class="form-label">Client</label>
+        <select asp-for="CustomerId" class="form-select" asp-items="ViewBag.Customers"></select>
+        <span asp-validation-for="CustomerId" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Louer</button>
+    <a asp-action="Index" class="btn btn-link">Retour</a>
+</form>

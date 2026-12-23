@@ -1,0 +1,58 @@
+@model MovieReviewsViewModel
+@{
+    ViewData["Title"] = "Avis";
+}
+
+<h2 class="h4 mb-4">Avis sur @Model.Movie.Name</h2>
+
+@if (!Model.IsAvailable)
+{
+    <div class="alert alert-warning">MongoDB ne répond pas : les avis sont indisponibles pour le moment.</div>
+}
+else if (Model.Reviews.Count == 0)
+{
+    <p>Aucun avis pour ce film.</p>
+}
+
+@foreach (var review in Model.Reviews)
+{
+    <div class="border rounded p-3 mb-3">
+        <strong>@review.Rating / 5</strong>
+        <span class="text-muted ms-2">@review.CreatedAt.ToString("dd/MM/yyyy")</span>
+        @if (review.Comment is not null)
+        {
+            <p class="mb-1 mt-2">@review.Comment</p>
+        }
+        @foreach (var tag in review.Tags ?? [])
+        {
+            <span class="badge text-bg-secondary">@tag</span>
+        }
+        @foreach (var field in review.Extra?.Elements ?? [])
+        {
+            <div class="small text-muted">@field.Name : @field.Value</div>
+        }
+    </div>
+}
+
+<h3 class="h5 mt-4">Ajouter un avis</h3>
+<form asp-action="Index" asp-route-id="@Model.Movie.Id" class="form-narrow">
+    <div class="mb-3">
+        <label asp-for="Rating" class="form-label"></label>
+        <input asp-for="Rating" class="form-control" min="1" max="5" />
+        <span asp-validation-for="Rating" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Comment" class="form-label"></label>
+        <textarea asp-for="Comment" class="form-control"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Tags" class="form-label"></label>
+        <input asp-for="Tags" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Publier</button>
+    <a asp-controller="Movie" asp-action="Details" asp-route-id="@Model.Movie.Id" class="btn btn-link">Retour au film</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
