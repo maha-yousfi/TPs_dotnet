@@ -1,6 +1,6 @@
 # TP4 : architecture en couches, LINQ et Identity
 
-Le compte rendu (réponses Q1 à Q11, SQL, captures) est dans [compte-rendu.pdf](compte-rendu.pdf).
+Le compte rendu (réponses Q1 à Q11, SQL, captures) est dans [compte-rendu.pdf](TP4/compte-rendu.pdf).
 
 ## Lancer le projet
 
